@@ -51,6 +51,28 @@ The controller only sees the EKF estimate, never the true state.
 | PID | `adcs/controllers.py` | quaternion-feedback PID with anti-windup |
 | Metrics | `adcs/metrics.py` | settling time, overshoot, steady-state error, control effort |
 
+## Interactive 3D visualization
+
+![3D visualization: PPO slewing to a new random target](results/visualization_demo.gif)
+
+```bash
+python visualize.py        # opens http://localhost:8000
+```
+
+This runs the real simulation in Python (the same environment, dynamics, sensor models,
+EKF, PID and trained PPO model as above) and draws it live in the browser with three.js.
+Python does all the math; the page only draws the state it gets back.
+
+- **Solid CubeSat** is the true attitude, with the three reaction wheels spinning in
+  proportion to their stored momentum. The pink arrow is the torque the wheels put on the body.
+- **Dashed cyan box** is the EKF estimate, and the **dashed axes** are the target attitude.
+- Switch between **PID, PPO and Off** while it's running, set the target with roll/pitch/yaw
+  sliders, **kick** it into a tumble, **throw the EKF off by 40 deg** to watch it re-converge,
+  and turn the disturbance torque up.
+- Live plots show pointing error, EKF error and wheel momentum for the last 60 s.
+
+It needs an internet connection the first time to load three.js from a CDN.
+
 ## How to run
 
 ```bash
@@ -126,5 +148,7 @@ run_ekf_demo.py       EKF demo and plot
 tune_pid.py           PID gain sweep
 train_ppo.py          PPO training
 compare_pid_ppo.py    PPO vs PID evaluation and plots
+visualize.py          interactive 3D visualization server
+viz/                  3D page (three.js)
 results/              plots, metrics.csv, trained model
 ```

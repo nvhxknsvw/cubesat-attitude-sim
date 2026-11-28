@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CubeSat ADCS Live Sim</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app">
+  <div id="view">
+    <div id="hud">
+      <div><span class="swatch" style="background:var(--x)"></span>body X
+           <span class="swatch" style="background:var(--y)"></span>Y
+           <span class="swatch" style="background:var(--z)"></span>Z</div>
+      <div><span class="swatch dashed" style="border-color:var(--ekf)"></span>EKF estimate
+           <span class="swatch dashed" style="border-color:var(--target)"></span>target</div>
+      <div><span class="swatch" style="background:var(--torque)"></span>wheel torque on body</div>
+      <div class="hint">drag to orbit, scroll to zoom</div>
+    </div>
+    <div id="status" class="status">Connecting to the Python sim...</div>
+  </div>
+
+  <aside id="panel">
+    <header>
+      <h1>CubeSat ADCS live sim</h1>
+      <p>1U CubeSat, 3 reaction wheels. Physics, sensors, EKF and controllers run in Python;
+         this page only draws the state.</p>
+    </header>
+
+    <section>
+      <h2>Controller</h2>
+      <div class="seg" id="controller">
+        <button data-value="pid">PID</button>
+        <button data-value="ppo">PPO</button>
+        <button data-value="off">Off</button>
+      </div>
+    </section>
+
+    <section class="readouts">
+      <div><label>sim time</label><span id="r-t">-</span></div>
+      <div><label>pointing error</label><span id="r-err">-</span></div>
+      <div><label>EKF estimate error</label><span id="r-est">-</span></div>
+      <div><label>body rate</label><span id="r-w">-</span></div>
+      <div class="wide"><label>gyro bias, true vs EKF [deg/s]</label><span id="r-bias">-</span></div>
+    </section>
+
+    <section>
+      <h2>Plots (last 60 s)</h2>
+      <canvas id="plot-err" height="120"></canvas>
+      <div class="legend"><span style="color:var(--accent)">pointing error</span>
+        <span style="color:var(--ekf)">EKF error</span> <span class="muted">deg, log scale</span></div>
+      <canvas id="plot-h" height="100"></canvas>
+      <div class="legend"><span style="color:var(--x)">X</span> <span style="color:var(--y)">Y</span>
+        <span style="color:var(--z)">Z</span> <span class="muted">wheel momentum, % of saturation</span></div>
+    </section>
+
+    <section>
+      <h2>Target attitude</h2>
+      <div class="slider"><label for="roll">roll</label><input id="roll" type="range" min="-180" max="180" value="0"><output>0°</output></div>
+      <div class="slider"><label for="pitch">pitch</label><input id="pitch" type="range" min="-90" max="90" value="0"><output>0°</output></div>
+      <div class="slider"><label for="yaw">yaw</label><input id="yaw" type="range" min="-180" max="180" value="0"><output>0°</output></div>
+      <button id="target-random">Random target</button>
+    </section>
+
+    <section>
+      <h2>Mess with it</h2>
+      <div class="buttons">
+        <button id="kick">Kick (random tumble)</button>
+        <button id="corrupt">Throw EKF off 40°</button>
+        <button id="reset">New random start</button>
+      </div>
+      <div class="slider"><label for="dist">disturbance</label><input id="dist" type="range" min="0" max="20" step="0.5" value="1"><output>1×</output></div>
+    </section>
+
+    <section>
+      <h2>View</h2>
+      <div class="seg" id="speed">
+        <button data-value="0">Pause</button>
+        <button data-value="1">1×</button>
+        <button data-value="3">3×</button>
+        <button data-value="10">10×</button>
+      </div>
+      <label class="check"><input type="checkbox" id="show-ekf" checked> show EKF estimate</label>
+      <label class="check"><input type="checkbox" id="show-target" checked> show target</label>
+    </section>
+  </aside>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
